@@ -1,0 +1,348 @@
+{
+  "flow": [
+    {
+      "id": 1,
+      "mapper": {},
+      "module": "telegram:WatchUpdates",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Telegram updates"
+        }
+      },
+      "parameters": {
+        "__IMTHOOK__": 4142959
+      }
+    },
+    {
+      "id": 2,
+      "filter": {
+        "name": "jm button from owner",
+        "conditions": [
+          [
+            {
+              "a": "{{1.callback_query.data}}",
+              "b": "jm:",
+              "o": "text:startwith"
+            },
+            {
+              "a": "{{1.callback_query.from.id}}",
+              "b": "__TELEGRAM_CHAT_ID__",
+              "o": "text:equal"
+            }
+          ]
+        ]
+      },
+      "mapper": {
+        "from": "drive",
+        "limit": 1,
+        "filter": [
+          [
+            {
+              "a": "M",
+              "b": "{{1.callback_query.message.message_id}}",
+              "o": "text:equal"
+            }
+          ]
+        ],
+        "sheetId": "Jobs log",
+        "spreadsheetId": "1feK3bH0S56xgcQjAKsrspi4xqPRummW4YECZSor3klE",
+        "tableFirstRow": "A1:Z1",
+        "includesHeaders": true,
+        "valueRenderOption": "FORMATTED_VALUE",
+        "dateTimeRenderOption": "FORMATTED_STRING"
+      },
+      "module": "google-sheets:filterRows",
+      "version": 2,
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "Jobs log: row by telegram_message_id"
+        }
+      },
+      "parameters": {
+        "__IMTCONN__": 7810112
+      }
+    },
+    {
+      "id": 3,
+      "mapper": {
+        "row": "{{2.`__ROW_NUMBER__`}}"
+      },
+      "module": "builtin:BasicAggregator",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "0 or 1 row"
+        }
+      },
+      "parameters": {
+        "feeder": 2
+      }
+    },
+    {
+      "id": 4,
+      "mapper": {
+        "scope": "roundtrip",
+        "variables": [
+          {
+            "name": "status",
+            "value": "{{if(1.callback_query.data = \"jm:a\"; \"applied\"; \"skipped\")}}"
+          },
+          {
+            "name": "label",
+            "value": "{{if(1.callback_query.data = \"jm:a\"; \"✅ Відгукнувся\"; \"⏭ Пропущено\")}} · {{formatDate(now; \"DD.MM HH:mm\"; \"Europe/Kyiv\")}}"
+          },
+          {
+            "name": "row",
+            "value": "{{first(map(3.array; \"row\"))}}"
+          }
+        ]
+      },
+      "module": "util:SetVariables",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 0,
+          "name": "status, label, row"
+        }
+      },
+      "parameters": {}
+    },
+    {
+      "id": 5,
+      "mapper": null,
+      "module": "builtin:BasicRouter",
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 6,
+              "filter": {
+                "name": "row found",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{4.row}}",
+                      "o": "exist"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "cell": "L{{4.row}}",
+                "value": "{{4.status}}",
+                "select": "map",
+                "sheetId": "Jobs log",
+                "spreadsheetId": "1feK3bH0S56xgcQjAKsrspi4xqPRummW4YECZSor3klE",
+                "valueInputOption": "USER_ENTERED"
+              },
+              "module": "google-sheets:updateCell",
+              "version": 2,
+              "metadata": {
+                "designer": {
+                  "x": 1500,
+                  "y": -150,
+                  "name": "Jobs log: status"
+                }
+              },
+              "parameters": {
+                "__IMTCONN__": 7810112
+              }
+            },
+            {
+              "id": 7,
+              "mapper": {
+                "method": "POST",
+                "bodyType": "assembled_body",
+                "body_spec": [
+                  {
+                    "key": "callback_query_id",
+                    "value": "{{1.callback_query.id}}"
+                  },
+                  {
+                    "key": "text",
+                    "value": "Збережено: {{4.status}}"
+                  },
+                  {
+                    "key": "show_alert",
+                    "value": false
+                  }
+                ],
+                "urlMethod": "answerCallbackQuery"
+              },
+              "module": "telegram:UniversalAPICall",
+              "onerror": [
+                {
+                  "id": 57,
+                  "mapper": {},
+                  "module": "builtin:Ignore",
+                  "version": 1,
+                  "metadata": {
+                    "designer": {
+                      "x": 2100,
+                      "y": 150,
+                      "name": "answer error: skip"
+                    }
+                  },
+                  "parameters": {}
+                }
+              ],
+              "version": 1,
+              "metadata": {
+                "designer": {
+                  "x": 1800,
+                  "y": -150,
+                  "name": "answerCallbackQuery"
+                }
+              },
+              "parameters": {
+                "__IMTCONN__": 13211151
+              }
+            },
+            {
+              "id": 8,
+              "mapper": {
+                "edit": "message",
+                "text": "{{1.callback_query.message.text}}\n\n{{4.label}}",
+                "chatId": "{{1.callback_query.message.chat.id}}",
+                "messageId": "{{1.callback_query.message.message_id}}",
+                "parseMode": "",
+                "replyMarkup": "{\"inline_keyboard\":[]}",
+                "disableWebPagePreview": true,
+                "replyMarkupAssembleType": "reply_markup_enter"
+              },
+              "module": "telegram:EditMessage",
+              "onerror": [
+                {
+                  "id": 58,
+                  "mapper": {},
+                  "module": "builtin:Ignore",
+                  "version": 1,
+                  "metadata": {
+                    "designer": {
+                      "x": 2400,
+                      "y": 150,
+                      "name": "edit error: skip"
+                    }
+                  },
+                  "parameters": {}
+                }
+              ],
+              "version": 1,
+              "metadata": {
+                "designer": {
+                  "x": 2100,
+                  "y": -150,
+                  "name": "Edit message: status, no buttons"
+                }
+              },
+              "parameters": {
+                "__IMTCONN__": 13211151
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 9,
+              "filter": {
+                "name": "row not found",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{4.row}}",
+                      "o": "notexist"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "method": "POST",
+                "bodyType": "assembled_body",
+                "body_spec": [
+                  {
+                    "key": "callback_query_id",
+                    "value": "{{1.callback_query.id}}"
+                  },
+                  {
+                    "key": "text",
+                    "value": "Рядок у Jobs log не знайдено"
+                  },
+                  {
+                    "key": "show_alert",
+                    "value": true
+                  }
+                ],
+                "urlMethod": "answerCallbackQuery"
+              },
+              "module": "telegram:UniversalAPICall",
+              "onerror": [
+                {
+                  "id": 59,
+                  "mapper": {},
+                  "module": "builtin:Ignore",
+                  "version": 1,
+                  "metadata": {
+                    "designer": {
+                      "x": 1800,
+                      "y": 550,
+                      "name": "answer error: skip"
+                    }
+                  },
+                  "parameters": {}
+                }
+              ],
+              "version": 1,
+              "metadata": {
+                "designer": {
+                  "x": 1500,
+                  "y": 250,
+                  "name": "answer: row not found"
+                }
+              },
+              "parameters": {
+                "__IMTCONN__": 13211151
+              }
+            }
+          ]
+        }
+      ],
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 1200,
+          "y": 0,
+          "name": "row found?"
+        }
+      }
+    }
+  ],
+  "name": "jm-telegram-callback",
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "designer": {
+      "orphans": []
+    },
+    "scenario": {
+      "dlq": false,
+      "slots": null,
+      "dataloss": false,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "roundtrips": 1,
+      "sequential": false,
+      "confidential": false,
+      "freshVariables": false,
+      "autoCommitTriggerLast": true
+    }
+  }
+}

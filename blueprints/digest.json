@@ -1,0 +1,214 @@
+{
+  "flow": [
+    {
+      "id": 2,
+      "mapper": {
+        "from": "drive",
+        "limit": 200,
+        "filter": [
+          [
+            {
+              "a": "A",
+              "b": "{{formatDate(now; \"YYYY-MM-DD\"; \"Europe/Kyiv\")}}",
+              "o": "text:startwith"
+            },
+            {
+              "a": "K",
+              "b": "digest",
+              "o": "text:equal"
+            },
+            {
+              "a": "L",
+              "b": "new",
+              "o": "text:equal"
+            },
+            {
+              "a": "C",
+              "b": "[TEST4]",
+              "o": "text:notcontain"
+            }
+          ]
+        ],
+        "orderBy": "I",
+        "sheetId": "Jobs log",
+        "fieldType": "number",
+        "sortOrder": "desc",
+        "spreadsheetId": "1feK3bH0S56xgcQjAKsrspi4xqPRummW4YECZSor3klE",
+        "tableFirstRow": "A1:Z1",
+        "includesHeaders": true,
+        "valueRenderOption": "FORMATTED_VALUE",
+        "dateTimeRenderOption": "FORMATTED_STRING"
+      },
+      "module": "google-sheets:filterRows",
+      "version": 2,
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Jobs log: today, digest, new (no [TEST4]), score desc"
+        }
+      },
+      "parameters": {
+        "__IMTCONN__": 7810112
+      }
+    },
+    {
+      "id": 3,
+      "mapper": {
+        "grp": "{{if(2.`8`; if(contains(2.`9`; \"ai_error\"); \"ai\"; \"ok\"); \"ai\")}}",
+        "line": "{{if(2.`8`; \"⭐ \" + 2.`8`; \"❔\")}} · {{substring(2.`2`; 0; 120)}}\n🏢 {{ifempty(substring(2.`3`; 0; 60); \"—\")}} · 💰 {{ifempty(substring(2.`5`; 0; 40); \"ЗП не вказано\")}}{{if(contains(2.`9`; \"ai_error\"); newline + \"⚠️ \" + substring(2.`9`; 0; 40); emptystring)}}\n🔗 {{substring(2.`4`; 0; 300)}}"
+      },
+      "module": "builtin:BasicAggregator",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "lines + group"
+        }
+      },
+      "parameters": {
+        "feeder": 2
+      }
+    },
+    {
+      "id": 4,
+      "mapper": {
+        "scope": "roundtrip",
+        "variables": [
+          {
+            "name": "ok",
+            "value": "{{map(3.array; \"line\"; \"grp\"; \"ok\")}}"
+          },
+          {
+            "name": "ai",
+            "value": "{{map(3.array; \"line\"; \"grp\"; \"ai\")}}"
+          },
+          {
+            "name": "day",
+            "value": "{{formatDate(now; \"DD.MM\"; \"Europe/Kyiv\")}}"
+          }
+        ]
+      },
+      "module": "util:SetVariables",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "ok / ai_error lists"
+        }
+      },
+      "parameters": {}
+    },
+    {
+      "id": 7,
+      "mapper": {
+        "scope": "roundtrip",
+        "variables": [
+          {
+            "name": "total",
+            "value": "{{length(4.ok) + length(4.ai)}}"
+          },
+          {
+            "name": "nok",
+            "value": "{{ceil(length(4.ok) / 8)}}"
+          },
+          {
+            "name": "parts",
+            "value": "{{ceil(length(4.ok) / 8) + ceil(length(4.ai) / 8)}}"
+          }
+        ]
+      },
+      "module": "util:SetVariables",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 0,
+          "name": "counts / parts"
+        }
+      },
+      "parameters": {}
+    },
+    {
+      "id": 5,
+      "mapper": {
+        "step": "1",
+        "start": "1",
+        "repeats": "{{max(1; 7.parts)}}"
+      },
+      "module": "builtin:BasicRepeater",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 1200,
+          "y": 0,
+          "name": "one bundle per message"
+        }
+      },
+      "parameters": {}
+    },
+    {
+      "id": 6,
+      "mapper": {
+        "text": "{{if(7.total = 0; \"🗓 Дайджест \" + 4.day + \": 0 нових вакансій 50–74\"; if(5.i <= 7.nok; \"🗓 Дайджест \" + 4.day + \" · \" + length(4.ok) + \" вакансій 50–74\" + if(7.parts > 1; \" · \" + 5.i + \"/\" + 7.parts; emptystring) + newline + newline + join(slice(4.ok; (5.i - 1) * 8; 5.i * 8); newline + newline); \"⚠️ Без AI-оцінки (ai_error): \" + length(4.ai) + if(7.parts > 1; \" · \" + 5.i + \"/\" + 7.parts; emptystring) + newline + newline + join(slice(4.ai; (5.i - 1 - 7.nok) * 8; (5.i - 7.nok) * 8); newline + newline)))}}",
+        "chatId": "__TELEGRAM_CHAT_ID__",
+        "parseMode": "",
+        "disableNotification": "{{7.total = 0}}",
+        "disableWebPagePreview": true
+      },
+      "module": "telegram:SendReplyMessage",
+      "onerror": [
+        {
+          "id": 16,
+          "mapper": {
+            "count": 3,
+            "retry": true,
+            "interval": 2
+          },
+          "module": "builtin:Break",
+          "version": 1,
+          "metadata": {
+            "designer": {
+              "x": 1800,
+              "y": 300,
+              "name": "Telegram error: retry 3x / 2 min"
+            }
+          },
+          "parameters": {}
+        }
+      ],
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 1500,
+          "y": 0,
+          "name": "Telegram digest"
+        }
+      },
+      "parameters": {
+        "__IMTCONN__": 13211151
+      }
+    }
+  ],
+  "name": "jm-digest",
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "designer": {
+      "orphans": []
+    },
+    "scenario": {
+      "dlq": true,
+      "dataloss": false,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "roundtrips": 1,
+      "sequential": false,
+      "confidential": false,
+      "freshVariables": false,
+      "autoCommitTriggerLast": true
+    }
+  }
+}
