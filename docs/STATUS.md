@@ -1,6 +1,6 @@
 # STATUS
 
-Оновлено: 2026-11-19 (етап 3: збирачі зібрані й протестовані, очікують активації)
+Оновлено: 2026-11-19 (етап 3: збирачі активовані, триває добова перевірка)
 
 ## Етапи
 | Етап | Стан |
@@ -8,7 +8,7 @@
 | 0. Підготовка (вручну) | ✅ готово: Make API/MCP, бот, OpenAI, connections перевірені; «hello» надіслано через Bot API |
 | 1. Каркас і конфіги | ✅ готово: конфіги, 5 тестових payload-ів, Data Store `jobs_seen`, Sheet із заголовками |
 | 2. Обробник без AI | ✅ готово: `jm-processor` (dedup → фільтр слів → Jobs log → Telegram); 5 payload → 2 повідомлення, повтор → 0 |
-| 3. Збирачі RSS | 🟡 тест пройдено: 3 DOU + 3 Djinni → 6 рядків у Jobs log, 3 Telegram (+1 втрачене, ECONNRESET), повтор → 0 дублів. Чекає рішення про активацію і добової перевірки «Готово, коли» |
+| 3. Збирачі RSS | 🟡 тест пройдено: 3 DOU + 3 Djinni → 6 рядків у Jobs log, 3 Telegram (+1 втрачене, ECONNRESET), повтор → 0 дублів. Активовано 2026-11-19 ~16:21 Kyiv; добова перевірка «Готово, коли» — до 2026-11-20 21:00 |
 | 4–8 | не розпочато |
 
 ## Make
@@ -22,9 +22,9 @@
 | --- | --- |
 | Data Store `jobs_seen` | id 265504 (data structure `jm-jobs_seen` id 712006: source text, first_seen date, score number; `key` = ключ запису, 1 MB) |
 | Google Sheet `Jobs log` | `1feK3bH0S56xgcQjAKsrspi4xqPRummW4YECZSor3klE` (файл і аркуш `Jobs log`, заголовки A1:M1 за моделлю даних) |
-| `jm-processor` | сценарій id 8681156 (**неактивний**, instant webhook, sequential); webhook `jm-processor` id 4140751, URL у `.env` → `JM_PROCESSOR_WEBHOOK_URL` (`https://hook.eu1.make.com/tdma0ia08wamu9zkb008hlk7y8oex2xr`); blueprint `blueprints/processor.json` |
-| `jm-collector-rss-dou` | сценарій id 8681862 (**неактивний**); Watch RSS (maxResults 10) → Set variables → HTTP POST на `jm-processor`; розклад: щогодини, 08:00–21:00 Europe/Kyiv, щодня; blueprint `blueprints/collector-rss-dou.json` |
-| `jm-collector-rss-djinni` | сценарій id 8681885 (**неактивний**); Watch RSS (maxResults 10) → HTTP GET сторінки → Parse JSON (JSON-LD) → Set variables → HTTP POST; той самий розклад; blueprint `blueprints/collector-rss-djinni.json` |
+| `jm-processor` | сценарій id 8681156 (**активний** з 2026-11-19, instant webhook, sequential); webhook `jm-processor` id 4140751, URL у `.env` → `JM_PROCESSOR_WEBHOOK_URL` (`https://hook.eu1.make.com/tdma0ia08wamu9zkb008hlk7y8oex2xr`); blueprint `blueprints/processor.json` |
+| `jm-collector-rss-dou` | сценарій id 8681862 (**активний** з 2026-11-19); Watch RSS (maxResults 10) → Set variables → HTTP POST на `jm-processor`; розклад: щогодини, 08:00–21:00 Europe/Kyiv, щодня; blueprint `blueprints/collector-rss-dou.json` |
+| `jm-collector-rss-djinni` | сценарій id 8681885 (**активний** з 2026-11-19); Watch RSS (maxResults 10) → HTTP GET сторінки → Parse JSON (JSON-LD) → Set variables → HTTP POST; той самий розклад; blueprint `blueprints/collector-rss-djinni.json` |
 | Data structure `jm-vacancy` | id 712112 — тіло POST збирачів (8 полів моделі «Нормалізована вакансія») |
 | `jm-digest` | TODO |
 | `jm-telegram-callback` | TODO |
@@ -53,5 +53,5 @@
 
 ## Відкриті питання
 - Вибір моделі OpenAI для оцінки (етап 4).
-- Активація збирачів і `jm-processor` за розкладом — рішення користувача; після доби перевірити «Готово, коли».
+- 2026-11-20 після 21:00: перевірити «Готово, коли» (Jobs log: обидва джерела, 0 дублів), потім закрити етап 3.
 - Одноразово дозавантажити 125 вакансій, відкритих до старту, після етапу 4 (AI-оцінка)?
