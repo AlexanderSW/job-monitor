@@ -15,9 +15,9 @@
   "priority_domains": ["e-commerce", "FinTech", "eBanking", "GameDev"],
   "roles": ["QA Automation Engineer", "Manual + Automation QA", "PM-first QA / QA Lead"],
   "experience_years": { "total": 9, "automation": 7, "target_seniority": ["middle", "senior", "lead"] },
-  "format": { "remote": true, "office_kyiv": "TODO", "hybrid_kyiv": "TODO" },
+  "format": { "remote": true, "office_kyiv": true, "hybrid_kyiv": true },
   "location": "Kyiv, Ukraine",
-  "min_salary_usd": "TODO",
+  "min_salary_usd": 2000,
   "english_max": "B2",
   "description_max_chars": 4000,
   "thresholds": { "instant": 75, "digest": 50 }

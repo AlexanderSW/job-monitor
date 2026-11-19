@@ -10,7 +10,8 @@
       "feeds": [
         "https://jobs.dou.ua/vacancies/feeds/?category=QA"
       ],
-      "list_page": "https://jobs.dou.ua/vacancies/?category=QA"
+      "list_page": "https://jobs.dou.ua/vacancies/?category=QA",
+      "notes": "Перевірено 2026-11-19: 25 items, повний опис (avg ~3.7k символів). title = 'Посада в Компанія, Місто' — розбирати на title/company/location. link має ?utm_source=jobsrss — прибирати query перед md5."
     },
     {
       "id": "djinni",
@@ -19,16 +20,49 @@
       "stage": 3,
       "enabled": true,
       "feeds": [
-        "https://djinni.co/jobs/rss/?primary_keyword=QA+Automation",
-        "https://djinni.co/jobs/rss/?primary_keyword=QA"
+        "https://djinni.co/jobs/rss/?search_type=basic-search&primary_keyword=QA&primary_keyword=QA%20Automation"
       ],
-      "list_page": "https://djinni.co/jobs/",
-      "fallback": "https://apify.com/blackfalcondata/djinni-scraper"
+      "list_page": "https://djinni.co/jobs/?search_type=basic-search&primary_keyword=QA&primary_keyword=QA%20Automation",
+      "fallback": "https://apify.com/blackfalcondata/djinni-scraper",
+      "notes": "Перевірено 2026-11-19: 100 items, опис ~2k символів (схоже на повний). Поле company у фіді ще не перевірене."
     },
-    { "id": "linkedin", "type": "gmail", "collector": "jm-collector-gmail", "stage": 6, "enabled": false, "gmail_label": "jobs/linkedin" },
-    { "id": "workua", "type": "tbd", "collector": "jm-collector-apify", "stage": 6, "enabled": false, "list_page": "https://www.work.ua/jobs-qa/" },
-    { "id": "robotaua", "type": "tbd", "collector": "jm-collector-apify", "stage": 6, "enabled": false, "list_page": "https://robota.ua/" },
-    { "id": "telegram", "type": "rss", "collector": "jm-collector-rss", "stage": 6, "enabled": false, "feeds": [], "note": "RSS-міст (rss.app) для каналів з вакансіями" }
+    {
+      "id": "linkedin",
+      "type": "gmail",
+      "collector": "jm-collector-gmail",
+      "stage": 6,
+      "enabled": false,
+      "gmail_label": "jobs/linkedin"
+    },
+    {
+      "id": "workua",
+      "type": "tbd",
+      "collector": "jm-collector-apify",
+      "stage": 6,
+      "enabled": false,
+      "list_page": "https://www.work.ua/jobs-qa/"
+    },
+    {
+      "id": "robotaua",
+      "type": "tbd",
+      "collector": "jm-collector-apify",
+      "stage": 6,
+      "enabled": false,
+      "list_page": "https://robota.ua/"
+    },
+    {
+      "id": "telegram",
+      "type": "rss",
+      "collector": "jm-collector-rss",
+      "stage": 6,
+      "enabled": false,
+      "feeds": [],
+      "note": "RSS-міст (rss.app) для каналів з вакансіями"
+    }
   ],
-  "schedule": { "interval_minutes": 60, "working_hours": "08:00-21:00 Europe/Kyiv", "min_interval_minutes": 30 }
+  "schedule": {
+    "interval_minutes": 60,
+    "working_hours": "08:00-21:00 Europe/Kyiv",
+    "min_interval_minutes": 30
+  }
 }

@@ -5,12 +5,12 @@
 Релевантні (score ≥ 75) — одразу в Telegram, 50–74 — у вечірній дайджест, усе — у Google Sheet `Jobs log`.
 
 ## Поточний етап
-Етап 0 (ручна підготовка) → далі Етап 1. Деталі: `docs/stages/stage-N.md`, стан: `docs/STATUS.md`.
+Етап 1 (каркас і конфіги). Етап 0 завершено. Деталі: `docs/stages/stage-N.md`, стан: `docs/STATUS.md`.
 Повний план (`docs/PLAN.md`) читати лише за потреби.
 
 ## Правила
 - Секрети лише в Make Connections і `.env`; у репозиторії — тільки `.env.example`.
-- Кожен сценарій має префікс `jm-` (`jm-processor`, `jm-collector-rss`, `jm-digest`, `jm-telegram-callback`) і лежить в окремій папці Make.
+- Кожен сценарій має префікс `jm-` (`jm-processor`, `jm-collector-rss`, `jm-digest`, `jm-telegram-callback`) і лежить у папці Make `Job_Monitor` (id 419455, team 1769441, eu1).
 - Збирачі не містять логіки фільтрації: тільки збір і нормалізація → POST на webhook `jm-processor`.
 - Формат нормалізованої вакансії (`docs/PLAN.md` → «Модель даних») змінюємо лише разом з `PLAN.md` і всіма збирачами.
 - Сценарій активується за розкладом лише після успішного тестового запуску і підтвердження користувача.
