@@ -5,9 +5,18 @@
       "id": 1,
       "module": "gateway:CustomWebHook",
       "version": 1,
-      "parameters": { "hook": 4140751, "maxResults": 1 },
+      "parameters": {
+        "hook": 4140751,
+        "maxResults": 1
+      },
       "mapper": {},
-      "metadata": { "designer": { "x": 0, "y": 0, "name": "Webhook: normalized job" } }
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Webhook: normalized job"
+        }
+      }
     },
     {
       "id": 2,
@@ -16,14 +25,35 @@
       "parameters": {},
       "mapper": {
         "variables": [
-          { "name": "key_url", "value": "{{md5(lower(trim(replace(replace(1.url; \"/[?#].*$/s\"; emptystring); \"/[/]+$/\"; emptystring))))}}" },
-          { "name": "tc_raw", "value": "{{lower(1.title)}}{{lower(1.company)}}" },
-          { "name": "n_title", "value": "{{\" \" + replace(lower(1.title); \"/[^a-z0-9а-яіїєґё]+/g\"; \" \") + \" \"}}" },
-          { "name": "n_desc", "value": "{{\" \" + replace(lower(1.description); \"/[^a-z0-9а-яіїєґё]+/g\"; \" \") + \" \"}}" },
-          { "name": "n_all", "value": "{{\" \" + replace(lower(1.title) + \" \" + lower(1.description); \"/[^a-z0-9а-яіїєґё]+/g\"; \" \") + \" \"}}" }
+          {
+            "name": "key_url",
+            "value": "{{md5(lower(trim(replace(replace(1.url; \"/[?#].*$/s\"; emptystring); \"/[/]+$/\"; emptystring))))}}"
+          },
+          {
+            "name": "tc_raw",
+            "value": "{{lower(1.title)}}{{lower(1.company)}}"
+          },
+          {
+            "name": "n_title",
+            "value": "{{\" \" + replace(lower(1.title); \"/[^a-z0-9а-яіїєґё]+/g\"; \" \") + \" \"}}"
+          },
+          {
+            "name": "n_desc",
+            "value": "{{\" \" + replace(lower(1.description); \"/[^a-z0-9а-яіїєґё]+/g\"; \" \") + \" \"}}"
+          },
+          {
+            "name": "n_all",
+            "value": "{{\" \" + replace(lower(1.title) + \" \" + lower(1.description); \"/[^a-z0-9а-яіїєґё]+/g\"; \" \") + \" \"}}"
+          }
         ]
       },
-      "metadata": { "designer": { "x": 300, "y": 0, "name": "url key + normalized text" } }
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "url key + normalized text"
+        }
+      }
     },
     {
       "id": 3,
@@ -32,13 +62,31 @@
       "parameters": {},
       "mapper": {
         "variables": [
-          { "name": "key_tc", "value": "{{md5(trim(2.tc_raw))}}" },
-          { "name": "must", "value": "{{replace(2.n_all; \"/^.*? (qa|quality assurance|test automation|automation qa|aqa|sdet|playwright|tester|тестувальник|тестировщик) .*$|^.*$/\"; \"$1\")}}" },
-          { "name": "stop_title", "value": "{{replace(2.n_title; \"/^.*? (intern|trainee|стажер|junior|embedded|hardware|android developer|ios developer|1c|sales|recruiter) .*$|^.*$/\"; \"$1\")}}" },
-          { "name": "stop_desc", "value": "{{replace(2.n_desc; \"/^.*? (unpaid|без оплати|relocation to russia|russian market) .*$|^.*$/\"; \"$1\")}}" }
+          {
+            "name": "key_tc",
+            "value": "{{md5(trim(2.tc_raw))}}"
+          },
+          {
+            "name": "must",
+            "value": "{{replace(2.n_all; \"/^.*? (qa|quality assurance|test automation|automation qa|aqa|sdet|playwright|tester|тестувальник|тестировщик) .*$|^.*$/\"; \"$1\")}}"
+          },
+          {
+            "name": "stop_title",
+            "value": "{{replace(2.n_title; \"/^.*? (intern|trainee|стажер|junior|embedded|hardware|android developer|ios developer|1c|sales|recruiter) .*$|^.*$/\"; \"$1\")}}"
+          },
+          {
+            "name": "stop_desc",
+            "value": "{{replace(2.n_desc; \"/^.*? (unpaid|без оплати|relocation to russia|russian market) .*$|^.*$/\"; \"$1\")}}"
+          }
         ]
       },
-      "metadata": { "designer": { "x": 600, "y": 0, "name": "title+company key, word matches (config/filters.json)" } }
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "title+company key, word matches (config/filters.json)"
+        }
+      }
     },
     {
       "id": 4,
@@ -47,56 +95,130 @@
       "parameters": {},
       "mapper": {
         "variables": [
-          { "name": "prefilter", "value": "{{if(3.stop_title; \"fail: stop_title=\" + 3.stop_title; if(3.stop_desc; \"fail: stop_desc=\" + 3.stop_desc; if(3.must; \"pass\"; \"fail: no_must_words\")))}}" },
-          { "name": "route", "value": "{{if(3.stop_title; \"skip\"; if(3.stop_desc; \"skip\"; if(3.must; \"instant\"; \"skip\")))}}" }
+          {
+            "name": "prefilter",
+            "value": "{{if(3.stop_title; \"fail: stop_title=\" + 3.stop_title; if(3.stop_desc; \"fail: stop_desc=\" + 3.stop_desc; if(3.must; \"pass\"; \"fail: no_must_words\")))}}"
+          },
+          {
+            "name": "route",
+            "value": "{{if(3.stop_title; \"skip\"; if(3.stop_desc; \"skip\"; if(3.must; \"instant\"; \"skip\")))}}"
+          }
         ]
       },
-      "metadata": { "designer": { "x": 900, "y": 0, "name": "prefilter + route" } }
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 0,
+          "name": "prefilter + route"
+        }
+      }
     },
     {
       "id": 5,
       "module": "datastore:ExistRecord",
       "version": 1,
-      "parameters": { "datastore": 265504 },
-      "mapper": { "key": "{{2.key_url}}" },
-      "metadata": { "designer": { "x": 1200, "y": 0, "name": "Seen by url?" } }
+      "parameters": {
+        "datastore": 265504
+      },
+      "mapper": {
+        "key": "{{2.key_url}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 1200,
+          "y": 0,
+          "name": "Seen by url?"
+        }
+      }
     },
     {
       "id": 6,
       "module": "datastore:ExistRecord",
       "version": 1,
-      "parameters": { "datastore": 265504 },
-      "mapper": { "key": "{{3.key_tc}}" },
-      "metadata": { "designer": { "x": 1500, "y": 0, "name": "Seen by title+company?" } }
+      "parameters": {
+        "datastore": 265504
+      },
+      "mapper": {
+        "key": "{{3.key_tc}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 1500,
+          "y": 0,
+          "name": "Seen by title+company?"
+        }
+      }
     },
     {
       "id": 7,
       "module": "datastore:AddRecord",
       "version": 1,
-      "parameters": { "datastore": 265504 },
+      "parameters": {
+        "datastore": 265504
+      },
       "filter": {
         "name": "New (not a duplicate)",
-        "conditions": [[
-          { "a": "{{5.exist}}", "o": "boolean:equal", "b": "false" },
-          { "a": "{{6.exist}}", "o": "boolean:equal", "b": "false" }
-        ]]
+        "conditions": [
+          [
+            {
+              "a": "{{5.exist}}",
+              "o": "boolean:equal",
+              "b": "false"
+            },
+            {
+              "a": "{{6.exist}}",
+              "o": "boolean:equal",
+              "b": "false"
+            }
+          ]
+        ]
       },
-      "mapper": { "key": "{{2.key_url}}", "overwrite": false, "data": { "source": "{{1.source}}", "first_seen": "{{now}}" } },
-      "metadata": { "designer": { "x": 1800, "y": 0, "name": "Save url key" } }
+      "mapper": {
+        "key": "{{2.key_url}}",
+        "overwrite": false,
+        "data": {
+          "source": "{{1.source}}",
+          "first_seen": "{{now}}"
+        }
+      },
+      "metadata": {
+        "designer": {
+          "x": 1800,
+          "y": 0,
+          "name": "Save url key"
+        }
+      }
     },
     {
       "id": 8,
       "module": "datastore:AddRecord",
       "version": 1,
-      "parameters": { "datastore": 265504 },
-      "mapper": { "key": "{{3.key_tc}}", "overwrite": false, "data": { "source": "{{1.source}}", "first_seen": "{{now}}" } },
-      "metadata": { "designer": { "x": 2100, "y": 0, "name": "Save title+company key" } }
+      "parameters": {
+        "datastore": 265504
+      },
+      "mapper": {
+        "key": "{{3.key_tc}}",
+        "overwrite": false,
+        "data": {
+          "source": "{{1.source}}",
+          "first_seen": "{{now}}"
+        }
+      },
+      "metadata": {
+        "designer": {
+          "x": 2100,
+          "y": 0,
+          "name": "Save title+company key"
+        }
+      }
     },
     {
       "id": 9,
       "module": "google-sheets:addRow",
       "version": 2,
-      "parameters": { "__IMTCONN__": 7810112 },
+      "parameters": {
+        "__IMTCONN__": 7810112
+      },
       "mapper": {
         "mode": "map",
         "spreadsheetId": "1feK3bH0S56xgcQjAKsrspi4xqPRummW4YECZSor3klE",
@@ -118,17 +240,48 @@
         }
       },
       "onerror": [
-        { "id": 12, "module": "builtin:Resume", "version": 1, "parameters": {}, "mapper": {},
-          "metadata": { "designer": { "x": 2400, "y": 300, "name": "Sheets error: continue to Telegram" } } }
+        {
+          "id": 12,
+          "module": "builtin:Resume",
+          "version": 1,
+          "parameters": {},
+          "mapper": {},
+          "metadata": {
+            "designer": {
+              "x": 2400,
+              "y": 300,
+              "name": "Sheets error: continue to Telegram"
+            }
+          }
+        }
       ],
-      "metadata": { "designer": { "x": 2400, "y": 0, "name": "Jobs log: add row" } }
+      "metadata": {
+        "designer": {
+          "x": 2400,
+          "y": 0,
+          "name": "Jobs log: add row"
+        }
+      }
     },
     {
       "id": 10,
       "module": "telegram:SendReplyMessage",
       "version": 1,
-      "parameters": { "__IMTCONN__": 13211151 },
-      "filter": { "name": "route = instant", "conditions": [[{ "a": "{{4.route}}", "o": "text:equal", "b": "instant" }]] },
+      "parameters": {
+        "__IMTCONN__": 13211151
+      },
+      "filter": {
+        "name": "route = instant",
+        "conditions": [
+          [
+            {
+              "a": "{{4.route}}",
+              "o": "text:equal",
+              "b": "instant"
+            }
+          ]
+        ]
+      },
       "mapper": {
         "chatId": "__TELEGRAM_CHAT_ID__",
         "text": "🆕 {{1.title}}\n🏢 {{1.company}}\n💰 {{ifempty(1.salary; \"—\")}}\n📍 {{1.location}}\n🔗 {{1.url}}\nДжерело: {{1.source}}",
@@ -137,17 +290,51 @@
         "disableWebPagePreview": true
       },
       "onerror": [
-        { "id": 13, "module": "builtin:Ignore", "version": 1, "parameters": {}, "mapper": {},
-          "metadata": { "designer": { "x": 2700, "y": 300, "name": "Telegram error: skip" } } }
+        {
+          "id": 13,
+          "module": "builtin:Break",
+          "version": 1,
+          "parameters": {},
+          "mapper": {
+            "retry": true,
+            "count": 5,
+            "interval": 2
+          },
+          "metadata": {
+            "designer": {
+              "x": 2700,
+              "y": 300,
+              "name": "Telegram error: retry 5x / 2 min"
+            }
+          }
+        }
       ],
-      "metadata": { "designer": { "x": 2700, "y": 0, "name": "Telegram: instant alert" } }
+      "metadata": {
+        "designer": {
+          "x": 2700,
+          "y": 0,
+          "name": "Telegram: instant alert"
+        }
+      }
     },
     {
       "id": 11,
       "module": "google-sheets:updateCell",
       "version": 2,
-      "parameters": { "__IMTCONN__": 7810112 },
-      "filter": { "name": "Row was written", "conditions": [[{ "a": "{{9.rowNumber}}", "o": "exist" }]] },
+      "parameters": {
+        "__IMTCONN__": 7810112
+      },
+      "filter": {
+        "name": "Row was written",
+        "conditions": [
+          [
+            {
+              "a": "{{9.rowNumber}}",
+              "o": "exist"
+            }
+          ]
+        ]
+      },
       "mapper": {
         "select": "map",
         "spreadsheetId": "1feK3bH0S56xgcQjAKsrspi4xqPRummW4YECZSor3klE",
@@ -157,20 +344,47 @@
         "valueInputOption": "USER_ENTERED"
       },
       "onerror": [
-        { "id": 14, "module": "builtin:Ignore", "version": 1, "parameters": {}, "mapper": {},
-          "metadata": { "designer": { "x": 3000, "y": 300, "name": "Sheets error: skip" } } }
+        {
+          "id": 14,
+          "module": "builtin:Ignore",
+          "version": 1,
+          "parameters": {},
+          "mapper": {},
+          "metadata": {
+            "designer": {
+              "x": 3000,
+              "y": 300,
+              "name": "Sheets error: skip"
+            }
+          }
+        }
       ],
-      "metadata": { "designer": { "x": 3000, "y": 0, "name": "Jobs log: telegram_message_id" } }
+      "metadata": {
+        "designer": {
+          "x": 3000,
+          "y": 0,
+          "name": "Jobs log: telegram_message_id"
+        }
+      }
     }
   ],
   "metadata": {
     "instant": true,
     "version": 1,
     "scenario": {
-      "dlq": false, "dataloss": false, "maxErrors": 3, "autoCommit": true, "roundtrips": 1,
-      "sequential": true, "confidential": false, "freshVariables": false, "autoCommitTriggerLast": true
+      "dlq": true,
+      "dataloss": false,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "roundtrips": 1,
+      "sequential": true,
+      "confidential": false,
+      "freshVariables": false,
+      "autoCommitTriggerLast": true
     }
   },
-  "scheduling": { "type": "immediately" },
+  "scheduling": {
+    "type": "immediately"
+  },
   "_export_note": "Exported from Make scenario 8681156 on 2026-11-19. chatId replaced with __TELEGRAM_CHAT_ID__ (value lives in .env TELEGRAM_CHAT_ID); restore it before import."
 }
