@@ -1,6 +1,6 @@
 # STATUS
 
-Оновлено: 2026-11-19 (етап 3 закрито за тестовими даними; етап 4 розпочато)
+Оновлено: 2026-11-19 (етап 4 завершено: AI-оцінка в живому `jm-processor`)
 
 ## Етапи
 | Етап | Стан |
@@ -9,13 +9,13 @@
 | 1. Каркас і конфіги | ✅ готово: конфіги, 5 тестових payload-ів, Data Store `jobs_seen`, Sheet із заголовками |
 | 2. Обробник без AI | ✅ готово: `jm-processor` (dedup → фільтр слів → Jobs log → Telegram); 5 payload → 2 повідомлення, повтор → 0 |
 | 3. Збирачі RSS | ✅ закрито 2026-11-19 за тестовими даними (з дозволу користувача): 3 DOU + 3 Djinni у Jobs log, 4 pass / 2 skip, 3 Telegram (+1 втрачене, ECONNRESET → виправлено Break), 0 дублів за url і title+company, 0 Incomplete executions. ⚠️ Добову перевірку на живих даних ще треба провести (див. «Відкриті питання») |
-| 4. AI-оцінка і маршрутизація | 🟡 в роботі |
+| 4. AI-оцінка і маршрутизація | ✅ готово 2026-11-19: калібрування 16/20 (промпт v2), зміни в живому `jm-processor`; тест 4 payload-ів: instant / digest / skip після AI / fail фільтра — усі SUCCESS |
 | 5–8 | не розпочато |
 
 ## Make
 - Зона: eu1.make.com
 - Організація: 7767488 (My Organization); команда: 1769441 (My Team)
-- Папка сценаріїв: 419455 `Job_Monitor` (env `MAKE_FOLDER`); містить `jm-processor` (етап 2), `jm-collector-rss-dou`, `jm-collector-rss-djinni` (етап 3). Тимчасові `jm-tmp-*` сценарії/webhook видалено (етап 3: `jm-tmp-sink` 8681810 / hook 4141011)
+- Папка сценаріїв: 419455 `Job_Monitor` (env `MAKE_FOLDER`); містить `jm-processor` (етап 2), `jm-collector-rss-dou`, `jm-collector-rss-djinni` (етап 3). Тимчасові `jm-tmp-*` сценарії/webhook видалено (етап 3: `jm-tmp-sink` 8681810 / hook 4141011; етап 4: `jm-tmp-processor-ai` 8684245 / hook 4141783)
 - Ліміти тарифу (операції/міс, мін. інтервал): TODO
 
 ## Ресурси
@@ -27,6 +27,7 @@
 | `jm-collector-rss-dou` | сценарій id 8681862 (**активний** з 2026-11-19); Watch RSS (maxResults 10) → Set variables → HTTP POST на `jm-processor`; розклад: щогодини, 08:00–21:00 Europe/Kyiv, щодня; blueprint `blueprints/collector-rss-dou.json` |
 | `jm-collector-rss-djinni` | сценарій id 8681885 (**активний** з 2026-11-19); Watch RSS (maxResults 10) → HTTP GET сторінки → Parse JSON (JSON-LD) → Set variables → HTTP POST; той самий розклад; blueprint `blueprints/collector-rss-djinni.json` |
 | Data structure `jm-vacancy` | id 712112 — тіло POST збирачів (8 полів моделі «Нормалізована вакансія») |
+| Data structure `jm-ai-score` | id 712351 — Parse JSON відповіді AI (схема `jm_job_score` з `prompts/scoring.md`) |
 | `jm-digest` | TODO |
 | `jm-telegram-callback` | TODO |
 
@@ -52,7 +53,18 @@
 - У blueprint-ах збирачів URL webhook замінено на `__JM_PROCESSOR_WEBHOOK_URL__` (у Make вписано реальний).
 - Знахідка для `jm-processor`: Telegram-модуль має обробник помилок, що ігнорує їх; 1 з 4 повідомлень втрачено через `ECONNRESET` (рядок у Sheet є, `telegram_message_id` порожній). Виправлено 2026-11-19 (з дозволу): обробник Telegram у `jm-processor` → `Break` (5 повторів / 2 хв), увімкнено зберігання незавершених виконань (`dlq`). Через sequential: якщо всі повтори не вдалися, черга webhook чекає ручного розбору в Incomplete executions (дані не губляться).
 
+## Нотатки етапу 4
+- Модель: `gpt-6-luna` (connection `JM OpenAI`), модуль `openai-gpt-3:createModelResponse`, json_schema strict, reasoning low, max output 3000, store false. CV вбудовано в instructions (варіант A) — працює кешування промпту. Промпт: `prompts/scoring.md` v2.
+- Потік `jm-processor`: 1–8 без змін (dedup, фільтр слів, `jobs_seen`) → Router: **pass** → AI → ai_text → Parse JSON → route (≥75 instant, 50–74 digest, <50 skip) → Jobs log (score, summary, route) → `jobs_seen` score (AddRecord overwrite) → Telegram лише instant → telegram_message_id; **fail** → Jobs log (route=skip), без AI.
+- Помилка AI / невалідний JSON → обробник Resume → route=digest, summary `ai_error: no response` / `ai_error: invalid JSON`, score порожній (перевірено на тимчасовій копії, у живому — не відтворювали).
+- Калібрування: `docs/stages/stage-4-calibration.md` — v1 11/20, v2 16/20. Розбіжності v2: c04 (junior за текстом — свідомо блокер), c10, c13, c16.
+- Вартість: ~2300 токенів вхід (майже все з кешу), ~240 вихід → ≈ $0.0003–0.0005 на вакансію, < $0.01/добу при 10–20 оцінках. Операції: pass-вакансія 14 (16 з Telegram), fail — 9.
+- Шаблон Telegram: оцінка, назва, компанія, ЗП, локація, англійська, збіги, прогалини, red flags (якщо є), summary, посилання.
+- Порогів `thresholds` (75/50) не змінювали; `min_salary_usd` у промпті більше не знижує score (рішення користувача на калібруванні).
+- У `blueprints/processor.json` CV → `__CV__` (підставити `cv/cv.md`), chatId → `__TELEGRAM_CHAT_ID__`. Змінили `prompts/scoring.md` або `cv/cv.md` → оновити instructions модуля 21.
+- Тестові рядки в Jobs log з префіксом `[TEST4]` (url `example.com/jm-test/...`) — можна видалити вручну; 1 тестове повідомлення в Telegram.
+- Нотатка Make: при sequential=true webhook відповідає «Accepted» одразу, а модуль Webhook response дає WARNING — для синхронних тестів sequential вимикати.
+
 ## Відкриті питання
-- Вибір моделі OpenAI для оцінки (етап 4).
 - 2026-11-20 після 21:00: відкладена перевірка етапу 3 на живих даних (Jobs log: рядки з обох джерел від запусків за розкладом, 0 дублів, 0 Incomplete executions). Етап 3 закрито заздалегідь за тестовими даними.
 - Одноразово дозавантажити 125 вакансій, відкритих до старту, після етапу 4 (AI-оцінка)?
