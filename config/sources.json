@@ -4,19 +4,28 @@
     {
       "id": "dou",
       "type": "rss",
-      "collector": "jm-collector-rss",
+      "collector": "jm-collector-rss-dou",
       "stage": 3,
       "enabled": true,
       "feeds": [
         "https://jobs.dou.ua/vacancies/feeds/?category=QA"
       ],
       "list_page": "https://jobs.dou.ua/vacancies/?category=QA",
-      "notes": "Перевірено 2026-11-19: 25 items, повний опис (avg ~3.7k символів). title = 'Посада в Компанія, Місто' — розбирати на title/company/location. link має ?utm_source=jobsrss — прибирати query перед md5."
+      "fields": {
+        "title": "title до останнього ' в '",
+        "company": "title після останнього ' в ', до першої коми",
+        "salary": "частина хвоста title з '$' (напр. '$700–850', 'від $1000'), інакше порожньо",
+        "location": "решта хвоста title після company без salary (напр. 'Київ, за кордоном, віддалено')",
+        "description": "RSS description (повний текст): HTML → текст з абзацами, без 'Відгукнутись на вакансію', ≤ description_max_chars",
+        "url": "link без ?utm_source",
+        "posted_at": "pubDate → ISO 8601 UTC (секунди Make обрізає до 00)"
+      },
+      "notes": "Перевірено 2026-11-19: 25 items, повний опис (avg ~3.8k, max ~10.8k символів) — GET сторінки не потрібен. Формат title: 'Посада в Компанія[, $зарплата], Місто[, ...]'."
     },
     {
       "id": "djinni",
       "type": "rss",
-      "collector": "jm-collector-rss",
+      "collector": "jm-collector-rss-djinni",
       "stage": 3,
       "enabled": true,
       "feeds": [
@@ -24,7 +33,16 @@
       ],
       "list_page": "https://djinni.co/jobs/?search_type=basic-search&primary_keyword=QA&primary_keyword=QA%20Automation",
       "fallback": "https://apify.com/blackfalcondata/djinni-scraper",
-      "notes": "Перевірено 2026-11-19: 100 items, опис ~2k символів (схоже на повний). Поле company у фіді ще не перевірене."
+      "fields": {
+        "title": "RSS title як є",
+        "company": "GET сторінки вакансії → JSON-LD JobPosting.hiringOrganization.name (у RSS company немає)",
+        "salary": "JSON-LD baseSalary.value.minValue/maxValue ('$200–700'), інакше порожньо (буває рідко)",
+        "location": "JSON-LD jobLocation.address.addressLocality (рядок або масив) + 'віддалено', якщо jobLocationType=TELECOMMUTE",
+        "description": "RSS description (повний текст): HTML → текст з абзацами, ≤ description_max_chars",
+        "url": "link",
+        "posted_at": "pubDate → ISO 8601 UTC"
+      },
+      "notes": "Перевірено 2026-11-19: 100 items, повний опис (avg ~2.7k символів, звірено зі сторінкою). Поля RSS: title, link, description, pubDate, guid, category. Company/location/salary у фіді відсутні; JSON-LD на сторінці екранує кирилицю (\\uXXXX) — тому Parse JSON, не regex."
     },
     {
       "id": "linkedin",

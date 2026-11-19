@@ -1,0 +1,136 @@
+{
+  "name": "jm-collector-rss-dou",
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "maxErrors": 3,
+      "autoCommit": true,
+      "roundtrips": 1,
+      "sequential": true
+    }
+  },
+  "flow": [
+    {
+      "id": 1,
+      "mapper": {},
+      "module": "rss:TriggerNewArticle",
+      "version": 4,
+      "parameters": {
+        "url": "https://jobs.dou.ua/vacancies/feeds/?category=QA",
+        "gzip": true,
+        "include": [],
+        "maxResults": 10
+      }
+    },
+    {
+      "id": 2,
+      "filter": {
+        "name": "posted after cutoff",
+        "conditions": [
+          [
+            {
+              "a": "{{1.dateCreated}}",
+              "b": "2026-11-19T16:15:00+02:00",
+              "o": "date:greater"
+            }
+          ]
+        ]
+      },
+      "mapper": {
+        "scope": "roundtrip",
+        "variables": [
+          {
+            "name": "title",
+            "value": "{{trim(replace(1.title; \"/^(.*) в [^,]*(,.*)?$/\"; \"$1\"))}}"
+          },
+          {
+            "name": "tail",
+            "value": "{{replace(1.title; \"/^.* в /\"; emptystring)}}"
+          },
+          {
+            "name": "url",
+            "value": "{{replace(1.url; \"/[?#].*$/\"; emptystring)}}"
+          },
+          {
+            "name": "description",
+            "value": "{{substring(trim(replace(replace(replace(replace(replace(replace(replace(replace(stripHTML(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(1.description; \"</p>\"; \" ¶ \"); \"</li>\"; \" ¶ \"); \"<br>\"; \" ¶ \"); \"<br/>\"; \" ¶ \"); \"<br />\"; \" ¶ \"); \"</div>\"; \" ¶ \"); \"</h2>\"; \" ¶ \"); \"</h3>\"; \" ¶ \"); \"</h4>\"; \" ¶ \"); \"</ul>\"; \" ¶ \")); \"Відгукнутись на вакансію\"; emptystring); \"&nbsp;\"; \" \"); \"&amp;\"; \"&\"); \"&lt;\"; \"<\"); \"&gt;\"; \">\"); \"&#39;\"; \"'\"); \"/[\\s ]+/g\"; \" \"); \"/ ?(¶ ?)+/g\"; newline)); 0; 4000)}}"
+          },
+          {
+            "name": "posted_at",
+            "value": "{{formatDate(1.dateCreated; \"YYYY-MM-DDTHH:mm:ss[Z]\"; \"UTC\")}}"
+          }
+        ]
+      },
+      "module": "util:SetVariables",
+      "version": 1,
+      "parameters": {}
+    },
+    {
+      "id": 3,
+      "mapper": {
+        "url": "__JM_PROCESSOR_WEBHOOK_URL__",
+        "method": "post",
+        "timeout": 40,
+        "contentType": "json",
+        "inputMethod": "dataStructure",
+        "shareCookies": false,
+        "parseResponse": false,
+        "allowRedirects": true,
+        "stopOnHttpError": true,
+        "bodyDataStructure": 712112,
+        "dataStructureBodyContent": {
+          "url": "{{2.url}}",
+          "title": "{{2.title}}",
+          "salary": "{{replace(2.tail; \"/^.*?((від |до )?\\$[0-9][0-9 –-]*[0-9]).*$|^.*$/\"; \"$1\")}}",
+          "source": "dou",
+          "company": "{{trim(replace(2.tail; \"/,.*$/\"; emptystring))}}",
+          "location": "{{trim(replace(replace(replace(2.tail; \"/^[^,]*,? */\"; emptystring); \"/(від |до )?\\$[0-9][0-9 –-]*[0-9],? */g\"; emptystring); \"/,\\s*$/\"; emptystring))}}",
+          "posted_at": "{{2.posted_at}}",
+          "description": "{{2.description}}"
+        },
+        "requestCompressedContent": true
+      },
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parameters": {
+        "authenticationType": "noAuth"
+      }
+    }
+  ],
+  "scheduling": {
+    "type": "indefinitely",
+    "interval": 3600,
+    "restrict": [
+      {
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "time": [
+          "08:00",
+          "21:00"
+        ],
+        "months": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      }
+    ]
+  }
+}

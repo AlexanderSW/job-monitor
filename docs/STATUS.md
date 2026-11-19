@@ -1,6 +1,6 @@
 # STATUS
 
-Оновлено: 2026-11-19 (етап 2 завершено)
+Оновлено: 2026-11-19 (етап 3: збирачі зібрані й протестовані, очікують активації)
 
 ## Етапи
 | Етап | Стан |
@@ -8,12 +8,13 @@
 | 0. Підготовка (вручну) | ✅ готово: Make API/MCP, бот, OpenAI, connections перевірені; «hello» надіслано через Bot API |
 | 1. Каркас і конфіги | ✅ готово: конфіги, 5 тестових payload-ів, Data Store `jobs_seen`, Sheet із заголовками |
 | 2. Обробник без AI | ✅ готово: `jm-processor` (dedup → фільтр слів → Jobs log → Telegram); 5 payload → 2 повідомлення, повтор → 0 |
-| 3–8 | не розпочато |
+| 3. Збирачі RSS | 🟡 тест пройдено: 3 DOU + 3 Djinni → 6 рядків у Jobs log, 3 Telegram (+1 втрачене, ECONNRESET), повтор → 0 дублів. Чекає рішення про активацію і добової перевірки «Готово, коли» |
+| 4–8 | не розпочато |
 
 ## Make
 - Зона: eu1.make.com
 - Організація: 7767488 (My Organization); команда: 1769441 (My Team)
-- Папка сценаріїв: 419455 `Job_Monitor` (env `MAKE_FOLDER`); містить `jm-processor` (етап 2). Тимчасові `jm-tmp-*` сценарії/webhook видалено
+- Папка сценаріїв: 419455 `Job_Monitor` (env `MAKE_FOLDER`); містить `jm-processor` (етап 2), `jm-collector-rss-dou`, `jm-collector-rss-djinni` (етап 3). Тимчасові `jm-tmp-*` сценарії/webhook видалено (етап 3: `jm-tmp-sink` 8681810 / hook 4141011)
 - Ліміти тарифу (операції/міс, мін. інтервал): TODO
 
 ## Ресурси
@@ -22,7 +23,9 @@
 | Data Store `jobs_seen` | id 265504 (data structure `jm-jobs_seen` id 712006: source text, first_seen date, score number; `key` = ключ запису, 1 MB) |
 | Google Sheet `Jobs log` | `1feK3bH0S56xgcQjAKsrspi4xqPRummW4YECZSor3klE` (файл і аркуш `Jobs log`, заголовки A1:M1 за моделлю даних) |
 | `jm-processor` | сценарій id 8681156 (**неактивний**, instant webhook, sequential); webhook `jm-processor` id 4140751, URL у `.env` → `JM_PROCESSOR_WEBHOOK_URL` (`https://hook.eu1.make.com/tdma0ia08wamu9zkb008hlk7y8oex2xr`); blueprint `blueprints/processor.json` |
-| `jm-collector-rss` | TODO |
+| `jm-collector-rss-dou` | сценарій id 8681862 (**неактивний**); Watch RSS (maxResults 10) → Set variables → HTTP POST на `jm-processor`; розклад: щогодини, 08:00–21:00 Europe/Kyiv, щодня; blueprint `blueprints/collector-rss-dou.json` |
+| `jm-collector-rss-djinni` | сценарій id 8681885 (**неактивний**); Watch RSS (maxResults 10) → HTTP GET сторінки → Parse JSON (JSON-LD) → Set variables → HTTP POST; той самий розклад; blueprint `blueprints/collector-rss-djinni.json` |
+| Data structure `jm-vacancy` | id 712112 — тіло POST збирачів (8 полів моделі «Нормалізована вакансія») |
 | `jm-digest` | TODO |
 | `jm-telegram-callback` | TODO |
 
@@ -37,6 +40,18 @@
 - Дублі в Jobs log не пишуться; відфільтровані пишуться з `prefilter=fail: <причина>`, `route=skip`.
 - У `blueprints/processor.json` chatId замінено на `__TELEGRAM_CHAT_ID__`.
 
+## Нотатки етапу 3
+- Make дозволяє один тригер на сценарій → два сценарії; RSS-тригер сам пам'ятає останній item (нічна пауза нічого не губить). Простій ≈ 1 оп/запуск/сценарій; на вакансію: DOU ~2 оп, Djinni ~4 оп.
+- Захист від флуду: точка старту тригерів «From now on» (виставлено 2026-11-19 ~16:15) + фільтр `dateCreated > 2026-11-19T16:15:00+02:00` + `maxResults` 10. Без явної точки старту RSS-тригер теж поводиться як «з цього моменту». Точку старту задати через API не можна — лише в UI (ПКМ на тригері → Choose where to start).
+- Тест через API (`scenarios_run`) вимагає активного сценарію → тестові запуски робилися кнопкою Run once в UI.
+- Make IML: regex з `\/` або з прапором `i` для HTML-тегів мовчки не матчить → теги замінюються простими рядковими `replace` на маркер `¶`, далі `stripHTML` і `¶` → `newline` (`stripHTML` сам переноси не зберігає). Без цього `QA</li><li>Next` злипається в `QANext` і фільтр слів промахується.
+- `salary`: порожній рядок замість `null` (data structure не передає null); `jm-processor` порожнє вже обробляє.
+- Не перевірено на живих даних: формат salary і список міст для Djinni (у тестових items їх не було); логіка — за реальною структурою JSON-LD.
+- Djinni-сторінки: GET з User-Agent `job-monitor/1.0`, лише для нових items (≤ 10 за запуск), `stopOnHttpError=false` — при помилці company буде порожня.
+- У blueprint-ах збирачів URL webhook замінено на `__JM_PROCESSOR_WEBHOOK_URL__` (у Make вписано реальний).
+- Знахідка для `jm-processor`: Telegram-модуль має обробник помилок, що ігнорує їх; 1 з 4 повідомлень втрачено через `ECONNRESET` (рядок у Sheet є, `telegram_message_id` порожній). Пропозиція (етап 7 або за дозволом): обробник `Break` з повторами замість ігнорування.
+
 ## Відкриті питання
 - Вибір моделі OpenAI для оцінки (етап 4).
-- Djinni RSS: чи є поле company (етап 3).
+- Активація збирачів і `jm-processor` за розкладом — рішення користувача; після доби перевірити «Готово, коли».
+- Одноразово дозавантажити 125 вакансій, відкритих до старту, після етапу 4 (AI-оцінка)?

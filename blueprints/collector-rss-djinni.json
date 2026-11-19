@@ -1,0 +1,169 @@
+{
+  "name": "jm-collector-rss-djinni",
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": true
+    }
+  },
+  "flow": [
+    {
+      "id": 1,
+      "module": "rss:TriggerNewArticle",
+      "version": 4,
+      "parameters": {
+        "url": "https://djinni.co/jobs/rss/?search_type=basic-search&primary_keyword=QA&primary_keyword=QA%20Automation",
+        "maxResults": 10,
+        "gzip": true,
+        "include": []
+      },
+      "mapper": {}
+    },
+    {
+      "id": 2,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "filter": {
+        "name": "posted after cutoff",
+        "conditions": [
+          [
+            {
+              "a": "{{1.dateCreated}}",
+              "o": "date:greater",
+              "b": "2026-11-19T16:15:00+02:00"
+            }
+          ]
+        ]
+      },
+      "parameters": {
+        "authenticationType": "noAuth"
+      },
+      "mapper": {
+        "url": "{{1.url}}",
+        "method": "get",
+        "headers": [
+          {
+            "name": "User-Agent",
+            "value": "Mozilla/5.0 (compatible; job-monitor/1.0)"
+          }
+        ],
+        "parseResponse": true,
+        "stopOnHttpError": false,
+        "timeout": 30,
+        "allowRedirects": true,
+        "shareCookies": false,
+        "requestCompressedContent": true
+      }
+    },
+    {
+      "id": 3,
+      "module": "json:ParseJSON",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "json": "{{ifempty(replace(toString(2.data); \"/^[\\s\\S]*?<script type=.application.ld\\+json.>([\\s\\S]*?)<.script>[\\s\\S]*$|^[\\s\\S]*$/\"; \"$1\"); \"{}\")}}"
+      }
+    },
+    {
+      "id": 4,
+      "module": "util:SetVariables",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "scope": "roundtrip",
+        "variables": [
+          {
+            "name": "url",
+            "value": "{{replace(1.url; \"/[?#].*$/\"; emptystring)}}"
+          },
+          {
+            "name": "description",
+            "value": "{{substring(trim(replace(replace(replace(replace(replace(replace(replace(stripHTML(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(1.description; \"</p>\"; \" ¶ \"); \"</li>\"; \" ¶ \"); \"<br>\"; \" ¶ \"); \"<br/>\"; \" ¶ \"); \"<br />\"; \" ¶ \"); \"</div>\"; \" ¶ \"); \"</h2>\"; \" ¶ \"); \"</h3>\"; \" ¶ \"); \"</h4>\"; \" ¶ \"); \"</ul>\"; \" ¶ \")); \"&nbsp;\"; \" \"); \"&amp;\"; \"&\"); \"&lt;\"; \"<\"); \"&gt;\"; \">\"); \"&#39;\"; \"'\"); \"/[\\s ]+/g\"; \" \"); \"/ ?(¶ ?)+/g\"; newline)); 0; 4000)}}"
+          },
+          {
+            "name": "posted_at",
+            "value": "{{formatDate(1.dateCreated; \"YYYY-MM-DDTHH:mm:ss[Z]\"; \"UTC\")}}"
+          },
+          {
+            "name": "loc_city",
+            "value": "{{join(flatten(add(emptyarray; 3.jobLocation.address.addressLocality)); \", \")}}"
+          },
+          {
+            "name": "salary",
+            "value": "{{if(3.baseSalary.value.minValue; if(3.baseSalary.currency = \"USD\"; \"$\"; 3.baseSalary.currency + \" \") + 3.baseSalary.value.minValue + if(3.baseSalary.value.maxValue; \"–\" + 3.baseSalary.value.maxValue; emptystring); if(3.baseSalary.value.maxValue; \"до \" + if(3.baseSalary.currency = \"USD\"; \"$\"; 3.baseSalary.currency + \" \") + 3.baseSalary.value.maxValue; emptystring))}}"
+          }
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parameters": {
+        "authenticationType": "noAuth"
+      },
+      "mapper": {
+        "url": "__JM_PROCESSOR_WEBHOOK_URL__",
+        "method": "post",
+        "contentType": "json",
+        "inputMethod": "dataStructure",
+        "bodyDataStructure": 712112,
+        "dataStructureBodyContent": {
+          "source": "djinni",
+          "url": "{{4.url}}",
+          "title": "{{trim(1.title)}}",
+          "company": "{{trim(3.hiringOrganization.name)}}",
+          "description": "{{4.description}}",
+          "salary": "{{4.salary}}",
+          "location": "{{trim(replace(4.loc_city + if(3.jobLocationType = \"TELECOMMUTE\"; \", віддалено\"; emptystring); \"/^, /\"; emptystring))}}",
+          "posted_at": "{{4.posted_at}}"
+        },
+        "parseResponse": false,
+        "stopOnHttpError": true,
+        "timeout": 40,
+        "allowRedirects": true,
+        "shareCookies": false,
+        "requestCompressedContent": true
+      }
+    }
+  ],
+  "scheduling": {
+    "type": "indefinitely",
+    "interval": 3600,
+    "restrict": [
+      {
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "time": [
+          "08:00",
+          "21:00"
+        ],
+        "months": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      }
+    ]
+  }
+}
