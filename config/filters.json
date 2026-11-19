@@ -1,0 +1,24 @@
+{
+  "_comment": "Фільтри обробника jm-processor. Поля з TODO фіксуємо на етапі 1, пороги калібруємо на етапі 4.",
+  "must_words_any": [
+    "qa", "quality assurance", "test automation", "automation qa", "aqa", "sdet",
+    "playwright", "tester", "тестувальник", "тестировщик"
+  ],
+  "stop_words_title": [
+    "intern", "trainee", "стажер", "junior", "embedded", "hardware",
+    "android developer", "ios developer", "1c", "sales", "recruiter"
+  ],
+  "stop_words_description": [
+    "unpaid", "без оплати", "relocation to russia", "russian market"
+  ],
+  "priority_skills": ["Playwright", "TypeScript", "REST API", "AI tools", "Postman", "CI/CD", "SQL", "JMeter", "Java", "Selenium"],
+  "priority_domains": ["e-commerce", "FinTech", "eBanking", "GameDev"],
+  "roles": ["QA Automation Engineer", "Manual + Automation QA", "PM-first QA / QA Lead"],
+  "experience_years": { "total": 9, "automation": 7, "target_seniority": ["middle", "senior", "lead"] },
+  "format": { "remote": true, "office_kyiv": "TODO", "hybrid_kyiv": "TODO" },
+  "location": "Kyiv, Ukraine",
+  "min_salary_usd": "TODO",
+  "english_max": "B2",
+  "description_max_chars": 4000,
+  "thresholds": { "instant": 75, "digest": 50 }
+}
