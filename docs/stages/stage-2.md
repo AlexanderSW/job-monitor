@@ -1,9 +1,9 @@
 # Етап 2. Сценарій-обробник (без AI)
 
-- [ ] Custom webhook → дедуплікація через `jobs_seen` → фільтр за словами → рядок у `Jobs log` → просте повідомлення в Telegram
-- [ ] Обробники помилок на модулях Sheets і Telegram
-- [ ] Скрипт або curl-команди для відправки `tests/payloads` на webhook
-- [ ] Експорт blueprint у `blueprints/processor.json`
+- [x] Custom webhook → дедуплікація через `jobs_seen` → фільтр за словами → рядок у `Jobs log` → просте повідомлення в Telegram
+- [x] Обробники помилок на модулях Sheets і Telegram
+- [x] Скрипт або curl-команди для відправки `tests/payloads` на webhook
+- [x] Експорт blueprint у `blueprints/processor.json`
 
 **Готово, коли:** 5 тестових payload дають рівно 2 повідомлення; повторна відправка не дає жодного.
 
