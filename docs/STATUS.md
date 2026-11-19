@@ -19,7 +19,7 @@
 | Ресурс | ID / URL |
 | --- | --- |
 | Data Store `jobs_seen` | id 265504 (data structure `jm-jobs_seen` id 712006: source text, first_seen date, score number; `key` = ключ запису, 1 MB) |
-| Google Sheet `Jobs log` | `1feK3bH0S56xgcQjAKsrspi4xqPRummW4YECZSor3klE` (файл «Vacancies tracker 2», аркуш «Аркуш1», заголовки A1:M1 за моделлю даних) |
+| Google Sheet `Jobs log` | `1feK3bH0S56xgcQjAKsrspi4xqPRummW4YECZSor3klE` (файл і аркуш `Jobs log`, заголовки A1:M1 за моделлю даних) |
 | `jm-processor` (webhook) | TODO |
 | `jm-collector-rss` | TODO |
 | `jm-digest` | TODO |
@@ -32,5 +32,4 @@
 
 ## Відкриті питання
 - Вибір моделі OpenAI для оцінки (етап 4).
-- Назва файлу Sheet («Vacancies tracker 2») і аркуша («Аркуш1») відрізняються від `Jobs log` — перейменувати за бажанням; сценарії звертаються за ID.
 - Djinni RSS: чи є поле company (етап 3).
