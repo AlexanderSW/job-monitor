@@ -1,11 +1,11 @@
 # Job Monitor Agent
 
-Агент на Make кожні 30–60 хв перевіряє джерела вакансій (DOU, Djinni, далі LinkedIn через Gmail, Work.ua, robota.ua, Telegram-канали).
+Агент на Make кожні 30–60 хв перевіряє джерела вакансій (DOU, Djinni, LinkedIn через Gmail; Telegram-канали — відкладено, Work.ua/robota.ua — пропущено).
 Кожна нова вакансія проходить дедуплікацію, фільтр слів і AI-оцінку 0–100 відносно `cv/cv.md`.
 Релевантні (score ≥ 75) — одразу в Telegram, 50–74 — у вечірній дайджест, усе — у Google Sheet `Jobs log`.
 
 ## Поточний етап
-Етап 6 (одна сесія на джерело): LinkedIn через Gmail ✅ (`jm-collector-gmail`); далі — Work.ua / robota.ua, потім Telegram-канали. Етапи 0–5 завершено. Промпт — v3. Деталі: `docs/stages/stage-N.md`, стан: `docs/STATUS.md`.
+Етап 8 — cover letter з кнопки. Етапи 0–5 завершено; етап 6: LinkedIn через Gmail ✅, Work.ua/robota.ua пропущено (бракує операцій Make), Telegram-канали і етап 7 відкладено. Промпт оцінки — v3. Деталі: `docs/stages/stage-N.md`, стан: `docs/STATUS.md`.
 Повний план (`docs/PLAN.md`) читати лише за потреби.
 
 ## Правила
