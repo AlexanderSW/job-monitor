@@ -1,6 +1,6 @@
 # STATUS
 
-Оновлено: 2026-11-19 (етап 5: кнопки в живому `jm-processor`, `jm-telegram-callback` активний, `jm-digest` протестовано — розклад 19:00 ще треба ввімкнути)
+Оновлено: 2026-11-25 (етап 6, сесія 1: LinkedIn через Gmail ✅; промпт v3; розклад `jm-digest` увімкнено; url Djinni за id)
 
 ## Етапи
 | Етап | Стан |
@@ -8,16 +8,17 @@
 | 0. Підготовка (вручну) | ✅ готово: Make API/MCP, бот, OpenAI, connections перевірені; «hello» надіслано через Bot API |
 | 1. Каркас і конфіги | ✅ готово: конфіги, 5 тестових payload-ів, Data Store `jobs_seen`, Sheet із заголовками |
 | 2. Обробник без AI | ✅ готово: `jm-processor` (dedup → фільтр слів → Jobs log → Telegram); 5 payload → 2 повідомлення, повтор → 0 |
-| 3. Збирачі RSS | ✅ закрито 2026-11-19 за тестовими даними (з дозволу користувача): 3 DOU + 3 Djinni у Jobs log, 4 pass / 2 skip, 3 Telegram (+1 втрачене, ECONNRESET → виправлено Break), 0 дублів за url і title+company, 0 Incomplete executions. ⚠️ Добову перевірку на живих даних ще треба провести (див. «Відкриті питання») |
-| 4. AI-оцінка і маршрутизація | ✅ готово 2026-11-19: калібрування 16/20 (промпт v2), зміни в живому `jm-processor`; тест 4 payload-ів: instant / digest / skip після AI / fail фільтра — усі SUCCESS |
-| 5. Telegram UX: дайджест і кнопки | ✅ 2026-11-19, крім розкладу: кнопки «Відгукнувся/Пропустити» в живому `jm-processor` (контрольна вакансія SUCCESS, 16 оп.); натискання → status у Jobs log за секунди, повідомлення відредаговано (перевірено користувачем); «рядок не знайдено» — alert; `jm-digest` протестовано на 11 рядках (2 повідомлення 8+1, блок ai_error окремо) і на порожньому дні (тихе «0 вакансій»). ⚠️ Розклад `jm-digest` щодня 19:00 ще не ввімкнено (зміну розкладу через API заблокував дозвіл Claude Code) |
-| 6–8 | не розпочато |
+| 3. Збирачі RSS | ✅ закрито 2026-11-19 за тестовими даними (з дозволу користувача): 3 DOU + 3 Djinni у Jobs log, 4 pass / 2 skip, 3 Telegram (+1 втрачене, ECONNRESET → виправлено Break), 0 дублів за url і title+company, 0 Incomplete executions. Перевірка на живих даних 2026-11-25: ✅ (0 дублів за url і title+company, 0 Incomplete; знайдено прихований дубль Djinni за id → виправлено), див. «Перевірка етапу 3 на живих даних» |
+| 4. AI-оцінка і маршрутизація | ✅ готово 2026-11-19: калібрування 16/20 (промпт v2; 2026-11-25 → v3, 15/20, див. етап 6), зміни в живому `jm-processor`; тест 4 payload-ів: instant / digest / skip після AI / fail фільтра — усі SUCCESS |
+| 5. Telegram UX: дайджест і кнопки | ✅ 2026-11-19, крім розкладу: кнопки «Відгукнувся/Пропустити» в живому `jm-processor` (контрольна вакансія SUCCESS, 16 оп.); натискання → status у Jobs log за секунди, повідомлення відредаговано (перевірено користувачем); «рядок не знайдено» — alert; `jm-digest` протестовано на 11 рядках (2 повідомлення 8+1, блок ai_error окремо) і на порожньому дні (тихе «0 вакансій»). Розклад `jm-digest` щодня 19:00 увімкнено 2026-11-25, перший запуск за розкладом SUCCESS (6 оп.) |
+| 6. Додаткові джерела | 🟡 сесія 1 — LinkedIn через Gmail ✅ 2026-11-25 (`jm-collector-gmail`, активний); Work.ua / robota.ua і Telegram-канали — наступні сесії |
+| 7–8 | не розпочато |
 
 ## Make
 - Зона: eu1.make.com
 - Організація: 7767488 (My Organization); команда: 1769441 (My Team)
-- Папка сценаріїв: 419455 `Job_Monitor` (env `MAKE_FOLDER`); містить `jm-processor` (етап 2), `jm-collector-rss-dou`, `jm-collector-rss-djinni` (етап 3), `jm-digest`, `jm-telegram-callback` (етап 5). Тимчасові `jm-tmp-*` сценарії/webhook видалено (етап 3: `jm-tmp-sink` 8681810 / hook 4141011; етап 4: `jm-tmp-processor-ai` 8684245 / hook 4141783; етап 5: `jm-tmp-processor-buttons` 8687803 / hook 4142955, `jm-tmp-seed-buttons` 8687855, `jm-tmp-seed-digest` 8687877, `jm-tmp-cleanup-test5` 8688061)
-- Ліміти тарифу (операції/міс, мін. інтервал): TODO
+- Папка сценаріїв: 419455 `Job_Monitor` (env `MAKE_FOLDER`); містить `jm-processor` (етап 2), `jm-collector-rss-dou`, `jm-collector-rss-djinni` (етап 3), `jm-digest`, `jm-telegram-callback` (етап 5), `jm-collector-gmail` (етап 6). Тимчасові `jm-tmp-*` сценарії/webhook видалено (етап 3: `jm-tmp-sink` 8681810 / hook 4141011; етап 4: `jm-tmp-processor-ai` 8684245 / hook 4141783; етап 5: `jm-tmp-processor-buttons` 8687803 / hook 4142955, `jm-tmp-seed-buttons` 8687855, `jm-tmp-seed-digest` 8687877, `jm-tmp-cleanup-test5` 8688061; етап 6: `jm-tmp-gmail-sample` 8807592, `jm-tmp-gmail-sink` 8807619 / hook 4181204, `jm-tmp-collector-gmail` 8807711, `jm-tmp-processor-ai` 8807810 / hook 4181262)
+- Тариф Core: 10 000 оп./міс на організацію (скидання 1-го числа), мін. інтервал 1 хв; на 2026-11-25 використано ≈ 2 900 (з 1 листопада, усі сценарії організації)
 
 ## Ресурси
 | Ресурс | ID / URL |
@@ -29,11 +30,13 @@
 | `jm-collector-rss-djinni` | сценарій id 8681885 (**активний** з 2026-11-19); Watch RSS (maxResults 10) → HTTP GET сторінки → Parse JSON (JSON-LD) → Set variables → HTTP POST; той самий розклад; blueprint `blueprints/collector-rss-djinni.json` |
 | Data structure `jm-vacancy` | id 712112 — тіло POST збирачів (8 полів моделі «Нормалізована вакансія») |
 | Data structure `jm-ai-score` | id 712351 — Parse JSON відповіді AI (схема `jm_job_score` з `prompts/scoring.md`) |
-| `jm-digest` | сценарій id 8687886 (активний, **розклад поки on-demand** → треба: щодня 19:00 Europe/Kyiv); Search rows (A починається з сьогоднішньої дати, K=digest, L=new, C без `[TEST4]`, сорт. I desc) → Array aggregator (рядок + група ok/ai) → Set variables ×2 → Repeater (1 на повідомлення) → Telegram; blueprint `blueprints/digest.json` |
+| `jm-digest` | сценарій id 8687886 (**активний**, щодня 19:00 Europe/Kyiv з 2026-11-25); Search rows (A починається з сьогоднішньої дати, K=digest, L=new, C без `[TEST4]`, сорт. I desc) → Array aggregator (рядок + група ok/ai) → Set variables ×2 → Repeater (1 на повідомлення) → Telegram; blueprint `blueprints/digest.json` |
+| `jm-collector-gmail` | сценарій id 8808391 (**активний** з 2026-11-25); Watch emails (`label:jm-linkedin from:jobalerts-noreply@linkedin.com is:unread`, mark read, limit 5) → Text parser (текст листа → блоки вакансій) → Router: POST `jm-processor` / немає вакансій → мітка `jm/linkedin-error` + Telegram; кожні 2 год 08:00–21:00 Europe/Kyiv; blueprint `blueprints/collector-gmail.json` |
 | `jm-telegram-callback` | сценарій id 8687835 (**активний** з 2026-11-19, instant); Telegram hook `jm-telegram-callback` id 4142959 (єдиний webhook бота `JobMonitorAlex_bot`); Watch updates → [фільтр: data `jm:*`, from.id = chat] Search rows (M = message_id) → Aggregator → Set variables → Router: знайдено → updateCell L → answerCallbackQuery → EditMessage (статус у тексті, без кнопок) / не знайдено → alert; blueprint `blueprints/telegram-callback.json` |
 
 ## Connections у Make
 - Telegram Bot: `JM Telegram (JobMonitorAlex_bot)` id 13211151 ✅ verified
+- Gmail: `My Gmail connection` id 7648708 (rabotasw; переавторизовано 2026-11-25, scopes readonly + send + **modify**) ✅ — спільний з неJM-сценарієм «Google sheet»
 - Google Sheets: `My Google Docs` id 7810112 (rabotasw акаунт, spreadsheets+drive) ✅ verified
 - AI-провайдер: `JM OpenAI` id 13211168 ✅ verified
 
@@ -77,7 +80,28 @@
 - Тестові рядки `[TEST5]`/`[TEST5D]` (13 шт.) видалено; рядки `[TEST4]` лишились. У `jobs_seen` лишились ключі тестових url `example.com/jm-test/test5-*`.
 - Jobs log був доступний за посиланням без входу; 2026-11-19 користувач закрив доступ «усі з посиланням» (Make працює через OAuth connection, на нього не впливає).
 
+## Нотатки етапу 6 (сесія 1: LinkedIn)
+- Деталі: `docs/stages/stage-6.md` → «Сесія 1». Формат листів, регулярний вираз, операції, живий тест.
+- Лише alert-листи (`jobalerts-noreply`); рекомендації `jobs-noreply` не беремо (рішення користувача — економія операцій). Gmail-фільтр теж лише на alert.
+- Розбір тексту листа, не HTML; url → `https://www.linkedin.com/jobs/view/<id>/`; salary порожня; description = назва + «компанія · локація» + службові рядки. Жодних запитів на linkedin.com.
+- `jm-processor` змінено (з дозволу, backup `blueprints/backup/processor-pre-stage6.json`): модуль 21 — промпт v3 (правило 4: без опису → score ≤ 70 → digest); модуль 3 — must-слова + `engineer in test`, `automation test`, `test engineer`, `quality engineering` (`config/filters.json`).
+- Gmail-тригер пам'ятає оброблені листи: повторно взяти лист можна лише в UI (Choose where to start), «непрочитаний» не допомагає.
+- На Core-плані API не віддає вхід/вихід модулів (`executions_get-detail` порожній) — налагодження через тимчасовий webhook-sink; webhook без сценарію відповідає `Gone` — потрібен неактивний сценарій з ним.
+- Тестові payload-и: `tests/payloads/linkedin/li-01…10` (01–04 рекомендації, 05–10 alert).
+
+## Перевірка етапу 3 на живих даних (2026-11-25)
+- Jobs log: 98 живих рядків за 2026-11-19…25 (dou 50, djinni 48) від запусків за розкладом, щодня обидва джерела; 4 рядки `[TEST4]`.
+- Дублів за url — 0, за title+company — 0. ✅
+- Incomplete executions `jm-processor` — 0; `dlqCount` усіх `jm-*` — 0; помилок у `jm-processor` після старту — 0 (єдина помилка 2026-11-19 13:29 — ініціалізація при створенні, до етапу 3); збирачі — 0 помилок. ✅
+- `ai_error` — 0; route: skip 57 / digest 22 / instant 19; усі instant мають `telegram_message_id`, крім відомого ECONNRESET 2026-11-19.
+- Кнопки в живих instant-повідомленнях: 4 натискання 2026-11-23…25 у `jm-telegram-callback`, усі SUCCESS; status у Jobs log: applied 3, skipped 1. ✅
+- ⚠️ `jm-digest` о 19:00 не приходив: розклад досі on-demand (2 тестові запуски 2026-11-19). 22 рядки digest за 6 днів дайджестом не надсилались.
+- ⚠️ Прихований дубль Djinni: вакансія id 859112 (MeGaDev) двічі — 2026-11-20 `…/859112-java-sdet-senior-qa-automation-engineer/` і 2026-11-23 `…/859112-java-sdet-senior-qa-automation-engineer-aws-s/`: роботодавець змінив назву, Djinni — slug, тож обидва ключі (url і title+company) різні. Наслідок: повторна AI-оцінка і повтор у digest. Варіант: у `jm-collector-rss-djinni` url → `https://djinni.co/jobs/<id>/` (лише збирач; старі ключі в `jobs_seen` дадуть ще один повтор для вже бачених вакансій).
+- Виправлено 2026-11-25 (з дозволу користувача):
+  - розклад `jm-digest` → щодня 19:00 (Europe/Kyiv, часовий пояс організації);
+  - `jm-collector-rss-djinni`, модуль 4: url → `https://djinni.co/jobs/<id>-vacancy/`. Djinni на `/jobs/<id>/` дає 404, а на будь-який slug після id — 301 на актуальну сторінку, тож посилання працює, а ключ дедуплікації стабільний. Backup: `blueprints/backup/collector-rss-djinni-pre-stage6.json`.
+
 ## Відкриті питання
-- Увімкнути розклад `jm-digest` (id 8687886): щодня 19:00 Europe/Kyiv; після першого вечора перевірити, що дайджест прийшов.
-- 2026-11-20 після 21:00: відкладена перевірка етапу 3 на живих даних (Jobs log: рядки з обох джерел від запусків за розкладом, 0 дублів, 0 Incomplete executions). Етап 3 закрито заздалегідь за тестовими даними.
+- Перший наскрізний прогін LinkedIn (лист alert → `jm-collector-gmail` → `jm-processor`) — з наступним alert-листом (2026-11-26 вранці): перевірити рядки `linkedin` у Jobs log і 0 помилок.
+- Ліміт операцій: Core 10 000/міс на всю організацію; DOU + Djinni ≈ 300 оп./день, LinkedIn (лише alert) ≈ 60–100 оп./день → близько до ліміту. Варіанти: рідше опитувати RSS (напр. кожні 2 год), зменшити кількість alert-ів.
 - Одноразово дозавантажити 125 вакансій, відкритих до старту, після етапу 4 (AI-оцінка)?

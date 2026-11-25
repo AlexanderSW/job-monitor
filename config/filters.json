@@ -2,7 +2,8 @@
   "_comment": "Фільтри обробника jm-processor. Поля з TODO фіксуємо на етапі 1, пороги калібруємо на етапі 4.",
   "must_words_any": [
     "qa", "quality assurance", "test automation", "automation qa", "aqa", "sdet",
-    "playwright", "tester", "тестувальник", "тестировщик"
+    "playwright", "tester", "тестувальник", "тестировщик",
+    "engineer in test", "automation test", "test engineer", "quality engineering"
   ],
   "stop_words_title": [
     "intern", "trainee", "стажер", "junior", "embedded", "hardware",

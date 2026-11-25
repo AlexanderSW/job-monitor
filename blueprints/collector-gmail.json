@@ -1,0 +1,228 @@
+{
+  "flow": [
+    {
+      "id": 1,
+      "mapper": {},
+      "module": "google-email:triggerWatchNewEmails",
+      "version": 4,
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Watch LinkedIn Job Alert emails"
+        }
+      },
+      "parameters": {
+        "q": "label:jm-linkedin from:jobalerts-noreply@linkedin.com is:unread",
+        "limit": 5,
+        "format": "full",
+        "markSeen": true,
+        "filterType": "gmailSearch",
+        "__IMTCONN__": 7648708
+      }
+    },
+    {
+      "id": 2,
+      "mapper": {
+        "text": "{{1.fullTextBody}}"
+      },
+      "module": "regexp:Parser",
+      "version": 1,
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "Job blocks from text"
+        }
+      },
+      "parameters": {
+        "global": true,
+        "pattern": "\\n[ \\t]*\\r*\\n[ \\t]*(?<title>(?!http)\\S[^\\r\\n]*?)[ \\t]*\\r*\\n[ \\t]*(?<company>(?!http)\\S[^\\r\\n]*?)[ \\t]*\\r*\\n[ \\t]*(?<location>(?!http)\\S[^\\r\\n]*?)[ \\t]*\\r*\\n(?<extra>((?!-{5})[^\\r\\n]*\\r*\\n){0,6}?)[^\\r\\n]*?https://www\\.linkedin\\.com/[a-z/]*jobs/view/(?<id>[0-9]+)",
+        "multiline": false,
+        "sensitive": true,
+        "singleline": false,
+        "continueWhenNoRes": true,
+        "ignoreInfiniteLoopsWhenGlobal": false
+      }
+    },
+    {
+      "id": 3,
+      "mapper": null,
+      "module": "builtin:BasicRouter",
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 4,
+              "filter": {
+                "name": "job found",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{2.id}}",
+                      "o": "exist"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "url": "__JM_PROCESSOR_WEBHOOK_URL__",
+                "method": "post",
+                "timeout": 40,
+                "contentType": "json",
+                "inputMethod": "dataStructure",
+                "shareCookies": false,
+                "parseResponse": false,
+                "allowRedirects": true,
+                "stopOnHttpError": true,
+                "bodyDataStructure": 712112,
+                "dataStructureBodyContent": {
+                  "url": "https://www.linkedin.com/jobs/view/{{2.id}}/",
+                  "title": "{{2.title}}",
+                  "salary": "",
+                  "source": "linkedin",
+                  "company": "{{2.company}}",
+                  "location": "{{2.location}}",
+                  "posted_at": "{{formatDate(1.internalDate; \"YYYY-MM-DDTHH:mm:ss[Z]\"; \"UTC\")}}",
+                  "description": "{{2.title + newline + 2.company + \" · \" + 2.location + if(trim(2.extra); newline + trim(replace(2.extra; \"/\\s*\\n\\s*/g\"; newline)); emptystring)}}"
+                },
+                "requestCompressedContent": true
+              },
+              "module": "http:MakeRequest",
+              "version": 4,
+              "metadata": {
+                "designer": {
+                  "x": 600,
+                  "y": -150,
+                  "name": "POST jm-processor"
+                }
+              },
+              "parameters": {
+                "authenticationType": "noAuth"
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 5,
+              "filter": {
+                "name": "no jobs",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{2.id}}",
+                      "o": "notexist"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "addLabels": [
+                  "Label_3903804308189221765"
+                ],
+                "messageId": "{{1.id}}"
+              },
+              "module": "google-email:updateEmailLabels",
+              "version": 4,
+              "metadata": {
+                "designer": {
+                  "x": 600,
+                  "y": 150,
+                  "name": "Label jm/linkedin-error"
+                }
+              },
+              "parameters": {
+                "__IMTCONN__": 7648708
+              }
+            },
+            {
+              "id": 6,
+              "mapper": {
+                "text": "⚠️ LinkedIn: у листі не знайдено вакансій\nТема: {{1.subject}}\nВід: {{1.fromEmail}}\nЛист позначено jm/linkedin-error",
+                "chatId": "__TELEGRAM_CHAT_ID__",
+                "parseMode": "",
+                "disableNotification": false,
+                "disableWebPagePreview": true
+              },
+              "module": "telegram:SendReplyMessage",
+              "onerror": [
+                {
+                  "id": 7,
+                  "mapper": {
+                    "count": 3,
+                    "retry": true,
+                    "interval": 2
+                  },
+                  "module": "builtin:Break",
+                  "version": 1,
+                  "parameters": {}
+                }
+              ],
+              "version": 1,
+              "metadata": {
+                "designer": {
+                  "x": 900,
+                  "y": 150,
+                  "name": "Telegram: parse error"
+                }
+              },
+              "parameters": {
+                "__IMTCONN__": 13211151
+              }
+            }
+          ]
+        }
+      ],
+      "version": 1,
+      "parameters": {}
+    }
+  ],
+  "name": "jm-collector-gmail",
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "maxErrors": 3,
+      "autoCommit": true,
+      "roundtrips": 1,
+      "sequential": true
+    }
+  },
+  "scheduling": {
+    "type": "indefinitely",
+    "interval": 7200,
+    "restrict": [
+      {
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "time": [
+          "08:00",
+          "21:00"
+        ],
+        "months": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      }
+    ]
+  }
+}

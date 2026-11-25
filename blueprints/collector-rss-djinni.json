@@ -78,7 +78,7 @@
         "variables": [
           {
             "name": "url",
-            "value": "{{replace(1.url; \"/[?#].*$/\"; emptystring)}}"
+            "value": "{{replace(replace(1.url; \"/[?#].*$/\"; emptystring); \"/^(https:..djinni.co.jobs.[0-9]+)-.*$/\"; \"$1-vacancy/\")}}"
           },
           {
             "name": "description",

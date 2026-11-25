@@ -49,8 +49,22 @@
       "type": "gmail",
       "collector": "jm-collector-gmail",
       "stage": 6,
-      "enabled": false,
-      "gmail_label": "jobs/linkedin"
+      "enabled": true,
+      "gmail_label": "jm/linkedin",
+      "gmail_error_label": "jm/linkedin-error",
+      "gmail_filter": "from:jobalerts-noreply@linkedin.com → ярлик jm/linkedin, ніколи не в спам",
+      "query": "label:jm-linkedin from:jobalerts-noreply@linkedin.com is:unread",
+      "schedule": "кожні 2 год, 08:00-21:00 Europe/Kyiv",
+      "fields": {
+        "title": "текстова частина листа: 1-й рядок блоку вакансії",
+        "company": "2-й рядок блоку",
+        "location": "3-й рядок блоку (без формату роботи — його в тексті листа немає)",
+        "description": "назва + 'компанія · локація' + службові рядки блоку ('Ця компанія активно наймає персонал', 'N контактів', 'Подати заявку…')",
+        "salary": "порожньо (у тексті alert-листа зарплати немає)",
+        "url": "https://www.linkedin.com/jobs/view/<id>/ — id з посилання 'Переглянути вакансію', без трекінгових параметрів",
+        "posted_at": "дата листа (internalDate) → ISO 8601 UTC"
+      },
+      "notes": "Без запитів на linkedin.com — лише вміст листів. Розбір тексту (fullTextBody), не HTML: HTML різний у alert і рекомендаціях, текст однаковий. Рекомендації (jobs-noreply) свідомо не беремо — економія операцій (рішення 2026-11-25)."
     },
     {
       "id": "workua",
